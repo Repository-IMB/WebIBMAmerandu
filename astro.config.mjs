@@ -1,13 +1,17 @@
 import { defineConfig } from 'astro/config';
+import cloudflare from '@astrojs/cloudflare';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 
-// Astro genera HTML estático. La API se despliega aparte desde functions/ como
-// Pages Functions; no requiere habilitar SSR ni el adaptador de Astro/Cloudflare.
+// Las páginas públicas se prerrenderizan como assets estáticos y las rutas con
+// `export const prerender = false` (API y futuro panel admin) corren en el Worker.
 export default defineConfig({
   output: 'static',
+  adapter: cloudflare({
+    imageService: 'passthrough',
+  }),
   integrations: [react()],
   vite: {
-    plugins: [tailwindcss()]
-  }
+    plugins: [tailwindcss()],
+  },
 });

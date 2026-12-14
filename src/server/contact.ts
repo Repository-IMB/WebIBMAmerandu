@@ -1,17 +1,15 @@
 /**
- * Pages Function: la ruta del archivo publica POST /api/contact en Cloudflare.
+ * Lógica de servidor para POST /api/contact.
  * Recibe datos del formulario, los valida y arma el correo para POST /send.
- * Las credenciales solo se leen de context.env en el servidor, nunca del cliente.
- * Se ejecuta con Wrangler o en Pages; astro dev no sirve esta ruta.
- * Ver README.md para configuración local y despliegue.
+ * Las credenciales solo se leen desde env en el servidor, nunca del cliente.
  */
-import { renderContactEmail } from "../../src/server/contact-email.ts";
+import { renderContactEmail } from "./contact-email.ts";
 
-interface Env {
-  MAIL_GATEWAY_URL: string;
-  MAIL_GATEWAY_TOKEN: string;
-  MAIL_GATEWAY_FROM: string;
-  // preview:cloudflare fija "local"; sin esta variable se usan los destinatarios del club.
+export interface ContactEnv {
+  MAIL_GATEWAY_URL?: string;
+  MAIL_GATEWAY_TOKEN?: string;
+  MAIL_GATEWAY_FROM?: string;
+  // En desarrollo y previews vale "local"; en producción usa los destinatarios del club.
   MAIL_ENV?: string;
 }
 
@@ -25,7 +23,7 @@ const json = (body: object, status = 200) => Response.json(body, {
 });
 const failure = (code: string, status: number) => json({ success: false, code }, status);
 
-export async function onRequest({ request, env }: { request: Request; env: Env }) {
+export async function handleContactRequest(request: Request, env: ContactEnv): Promise<Response> {
   if (request.method !== "POST") {
     return new Response(null, { status: 405, headers: { Allow: "POST" } });
   }

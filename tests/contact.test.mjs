@@ -1,6 +1,8 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
-import { onRequest } from "../functions/api/contact.ts";
+import { handleContactRequest } from "../src/server/contact.ts";
+
+const onRequest = ({ request, env }) => handleContactRequest(request, env);
 
 const originalFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = originalFetch; });
