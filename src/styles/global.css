@@ -13,14 +13,16 @@
   --font-sans: "Montserrat", sans-serif;
 }
 
-html {
-  scroll-behavior: smooth;
-}
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
 
-body {
-  font-family: var(--font-sans);
-  color: var(--color-texto);
-  background-color: var(--color-crema);
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-texto);
+    background-color: var(--color-crema);
+  }
 }
 
 /* WhatsApp pulse */

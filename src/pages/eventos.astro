@@ -1,0 +1,199 @@
+---
+import { env } from "cloudflare:workers";
+import { Calendar, ExternalLink } from "lucide-react";
+import Layout from "../layouts/Layout.astro";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
+import WhatsAppButton from "../components/WhatsAppButton.astro";
+import WaveDivider from "../components/WaveDivider.astro";
+import SectionLeaves from "../components/SectionLeaves.astro";
+import "../styles/landing-sections.css";
+import { listPublicImportantDates } from "../server/db";
+import { parseDateParts, todayIsoDate } from "../server/slug";
+
+export const prerender = false;
+
+const allDates = await listPublicImportantDates(env.DB, { limit: 100 });
+const today = todayIsoDate();
+const upcoming = allDates.filter((d) => d.eventDate >= today);
+const past = allDates.filter((d) => d.eventDate < today).reverse();
+---
+
+<Layout
+  title="Cronograma y fechas importantes — Amerandú"
+  description="Consulta las próximas fechas de encuentros, webinars, seminarios y lecturas compartidas de Amerandú."
+>
+  <Navbar solid />
+
+  <main class="bg-crema min-h-screen">
+    <section class="landing-section events-hero" aria-labelledby="events-page-title">
+      <SectionLeaves class="section-leaves hero-leaves-left" />
+      <SectionLeaves class="section-leaves hero-leaves-right" />
+
+      <div class="section-inner hero-inner">
+        <h1 id="events-page-title" class="hero-title">Fechas importantes</h1>
+        <span class="hero-accent" aria-hidden="true"></span>
+        <p class="hero-description">
+          Espacios de conversación y aprendizaje junto a personas que comparten nuestro interés por la literatura y el pensamiento latinoamericano.
+        </p>
+      </div>
+
+      <div class="section-wave" aria-hidden="true">
+        <WaveDivider fillColor="#FFFDF7" variant="wave1" />
+      </div>
+    </section>
+
+    <div class="max-w-4xl mx-auto px-5 sm:px-8 pt-10 pb-24">
+      {allDates.length === 0 ? (
+        <div class="rounded-[26px] bg-white border border-verde-dark/12 p-12 text-center shadow-xs">
+          <div class="w-16 h-16 rounded-2xl bg-[#FFF5DD] text-verde-dark flex items-center justify-center mx-auto mb-5">
+            <Calendar size={30} strokeWidth={1.8} aria-hidden="true" />
+          </div>
+          <h2 class="text-xl font-bold text-verde-dark mb-2">
+            Pronto anunciaremos nuestras próximas fechas
+          </h2>
+          <p class="text-sm text-texto/70 max-w-md mx-auto">
+            Aún no hay fechas publicadas en el cronograma.
+          </p>
+        </div>
+      ) : (
+        <div class="space-y-12">
+          {upcoming.length > 0 && (
+            <section class="space-y-5">
+              <h2 class="text-xl font-bold text-verde-dark uppercase tracking-wide">
+                Próximos encuentros
+              </h2>
+              <ul class="space-y-4">
+                {upcoming.map((item) => {
+                  const { day, month, year } = parseDateParts(item.eventDate);
+                  return (
+                    <li class="rounded-[22px] bg-white border border-verde-dark/12 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row gap-5 items-start">
+                      <div class="w-full sm:w-28 shrink-0 rounded-2xl bg-[#FFF5DD] py-3.5 px-3 text-center font-bold leading-tight text-texto">
+                        <div class="text-2xl text-verde-dark">{day}</div>
+                        <div class="text-sm uppercase tracking-wide">{month}</div>
+                        <div class="text-xs font-medium text-texto/60 mt-0.5">{year}</div>
+                      </div>
+                      <div class="flex-1 min-w-0 space-y-2">
+                        <h3 class="text-lg font-bold text-texto uppercase leading-snug">
+                          {item.title}
+                        </h3>
+                        <p class="text-sm text-texto/75 leading-relaxed">
+                          {item.description}
+                        </p>
+                        {item.linkUrl && (
+                          <a
+                            href={item.linkUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1.5 rounded-full bg-verde-dark hover:bg-rojo text-white text-xs font-semibold px-4 py-2 transition-colors mt-1"
+                          >
+                            Más información
+                            <ExternalLink size={13} aria-hidden="true" />
+                          </a>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+
+          {past.length > 0 && (
+            <section class="space-y-5">
+              <h2 class="text-lg font-bold text-texto/65 uppercase tracking-wide">
+                Encuentros anteriores
+              </h2>
+              <ul class="space-y-3">
+                {past.map((item) => {
+                  const { day, month, year } = parseDateParts(item.eventDate);
+                  return (
+                    <li class="rounded-[18px] bg-white/80 border border-verde-dark/10 p-4 sm:p-5 flex flex-col sm:flex-row gap-4 items-start opacity-85">
+                      <div class="w-full sm:w-24 shrink-0 rounded-xl bg-gray-100 py-2.5 px-2 text-center font-bold leading-tight text-texto/70">
+                        <div class="text-lg">{day}</div>
+                        <div class="text-xs uppercase">{month}</div>
+                        <div class="text-[11px] font-medium text-texto/50">{year}</div>
+                      </div>
+                      <div class="flex-1 min-w-0 space-y-1">
+                        <h3 class="text-base font-bold text-texto uppercase">{item.title}</h3>
+                        <p class="text-sm text-texto/70 leading-relaxed">{item.description}</p>
+                        {item.linkUrl && (
+                          <a
+                            href={item.linkUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1 text-xs font-semibold text-verde-dark hover:text-rojo underline underline-offset-2"
+                          >
+                            Ver enlace <ExternalLink size={12} aria-hidden="true" />
+                          </a>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+        </div>
+      )}
+    </div>
+  </main>
+
+  <Footer />
+  <WhatsAppButton />
+</Layout>
+
+<style>
+  .events-hero {
+    background: linear-gradient(135deg, #00472E 0%, #055B3D 60%, #096C49 100%);
+    color: white;
+    padding-block: 148px 112px;
+  }
+  .hero-inner {
+    max-width: 780px;
+    text-align: center;
+  }
+  .hero-title {
+    font-size: clamp(2.15rem, 4.6vw, 3.5rem);
+    font-weight: 750;
+    line-height: 1.08;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    color: white;
+  }
+  .hero-accent {
+    display: block;
+    width: 68px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-amarillo);
+    margin: 22px auto 24px;
+  }
+  .hero-description {
+    font-size: clamp(1rem, 1.5vw, 1.15rem);
+    line-height: 1.55;
+    color: rgb(255 255 255 / 0.88);
+    max-width: 620px;
+    margin-inline: auto;
+  }
+  .hero-leaves-left {
+    left: -12px;
+    top: 24px;
+    color: rgb(251 219 149 / 0.24);
+  }
+  .hero-leaves-right {
+    right: -12px;
+    bottom: 18px;
+    transform: scaleX(-1);
+    color: rgb(251 219 149 / 0.2);
+  }
+  @media (max-width: 639px) {
+    .events-hero {
+      padding-block: 112px 82px;
+    }
+    .hero-accent {
+      width: 52px;
+      margin: 16px auto 18px;
+    }
+  }
+</style>

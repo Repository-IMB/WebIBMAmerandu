@@ -1,0 +1,83 @@
+---
+import Button from "./Button.astro";
+import ArticleCard from "./ArticleCard.astro";
+import type { Article } from "../server/db";
+import "../styles/landing-sections.css";
+
+interface Props {
+  articles: Article[];
+}
+
+const { articles } = Astro.props;
+---
+
+{articles.length > 0 && (
+  <section id="articulos" class="landing-section latest-articles" aria-labelledby="latest-articles-title">
+    <div class="section-inner">
+      <div class="articles-header">
+        <div class="articles-heading">
+          <h2 id="latest-articles-title" class="section-title">Artículos</h2>
+          <p class="articles-intro">
+            Textos elaborados por los voluntarios y colaboradores de Amerandú.
+          </p>
+        </div>
+        <div class="articles-cta">
+          <Button variant="secondary" href="/articulos">Ver todos los artículos</Button>
+        </div>
+      </div>
+
+      <div class="articles-grid">
+        {articles.map((article) => <ArticleCard article={article} />)}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .latest-articles {
+    background: white;
+    padding-block: 95px 30px;
+  }
+  .articles-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 44px;
+  }
+  .articles-heading {
+    max-width: 720px;
+    color: var(--color-verde-dark);
+  }
+  .articles-heading .section-title {
+    font-size: clamp(2rem, 3.4vw, 3rem);
+  }
+  .articles-intro {
+    margin-top: 18px;
+    font-size: 18px;
+    line-height: 1.35;
+    color: var(--color-texto);
+  }
+  .articles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+  @media (max-width: 1024px) {
+    .articles-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 639px) {
+    .latest-articles {
+      padding-block: 65px 20px;
+    }
+    .articles-intro {
+      font-size: 16px;
+    }
+    .articles-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

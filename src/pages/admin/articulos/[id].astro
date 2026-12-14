@@ -1,0 +1,36 @@
+---
+import { env } from "cloudflare:workers";
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import ArticleEditor from "../../../components/admin/ArticleEditor";
+import { getArticleById, listCategories } from "../../../server/db";
+
+export const prerender = false;
+
+const id = Number(Astro.params.id);
+if (!Number.isInteger(id) || id <= 0) {
+  return Astro.redirect("/admin");
+}
+
+const [article, categories] = await Promise.all([
+  getArticleById(env.DB, id),
+  listCategories(env.DB, false),
+]);
+
+if (!article) {
+  return Astro.redirect("/admin");
+}
+---
+
+<AdminLayout title={`Editar: ${article.title}`} activeNav="articles">
+  <ArticleEditor
+    client:only="react"
+    mode="edit"
+    initialArticle={article}
+    initialCategories={categories}
+    defaultAuthor={article.authorName}
+  >
+    <div slot="fallback" class="rounded-2xl bg-white p-8 border border-gray-200 text-sm text-gray-500">
+      Cargando editor de artículos...
+    </div>
+  </ArticleEditor>
+</AdminLayout>

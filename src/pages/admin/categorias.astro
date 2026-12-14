@@ -1,0 +1,14 @@
+---
+import { env } from "cloudflare:workers";
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import CategoriesManager from "../../components/admin/CategoriesManager";
+import { listCategories } from "../../server/db";
+
+export const prerender = false;
+
+const categories = await listCategories(env.DB, false);
+---
+
+<AdminLayout title="Categorías" activeNav="categories">
+  <CategoriesManager client:load initialCategories={categories} />
+</AdminLayout>

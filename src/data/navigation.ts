@@ -10,6 +10,7 @@ export const navigationLinks = [
   { href: "/#aliados", label: "Aliados" },
   { href: "/#unete", label: "Participa" },
   { href: "/#nuevas-miradas", label: "Podcast y eventos" },
+  { href: "/articulos", label: "Artículos" },
   { href: "/#faq", label: "FAQ" },
   // { href: "/#contacto", label: "Contacto" },
 ];

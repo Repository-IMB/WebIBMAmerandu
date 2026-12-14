@@ -1,0 +1,58 @@
+---
+import "../../styles/global.css";
+import LoginForm from "../../components/admin/LoginForm";
+
+export const prerender = false;
+
+const nextParam = Astro.url.searchParams.get("next") ?? "/admin";
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Iniciar sesión — Admin Amerandú</title>
+  </head>
+  <body class="min-h-screen bg-verde-dark text-white flex items-center justify-center p-4 sm:p-6">
+    <main class="w-full max-w-md space-y-6">
+      <div class="text-center space-y-3">
+        <a href="/" class="inline-block focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-4 rounded-xl">
+          <img
+            src="/images/logo-blanco.png"
+            alt="Amerandú — Club de lectura y pensamiento latinoamericano"
+            width="160"
+            height="160"
+            class="h-32 sm:h-36 w-auto mx-auto drop-shadow-sm"
+          />
+        </a>
+        <div class="space-y-1">
+          <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">
+            Administrador de contenidos
+          </h1>
+          <p class="text-sm text-white/80">
+            Ingresa con tu cuenta para gestionar artículos y fechas importantes.
+          </p>
+        </div>
+      </div>
+
+      <div class="rounded-3xl bg-crema text-texto p-7 sm:p-8 shadow-2xl ring-1 ring-black/5">
+        <LoginForm client:load nextUrl={nextParam} />
+      </div>
+
+      <p class="text-center text-xs text-white/75">
+        <a href="/" class="hover:text-amarillo underline underline-offset-4 transition-colors">
+          ← Volver a amerandu.com
+        </a>
+      </p>
+    </main>
+  </body>
+</html>

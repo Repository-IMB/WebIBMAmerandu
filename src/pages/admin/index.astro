@@ -1,0 +1,17 @@
+---
+import { env } from "cloudflare:workers";
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import ArticlesManager from "../../components/admin/ArticlesManager";
+import { listAdminArticles, listCategories } from "../../server/db";
+
+export const prerender = false;
+
+const [articles, categories] = await Promise.all([
+  listAdminArticles(env.DB),
+  listCategories(env.DB, false),
+]);
+---
+
+<AdminLayout title="Artículos" activeNav="articles">
+  <ArticlesManager client:load initialArticles={articles} categories={categories} />
+</AdminLayout>

@@ -1,0 +1,129 @@
+---
+import { env } from "cloudflare:workers";
+import { ArrowLeft, Calendar, User } from "lucide-react";
+import Layout from "../../layouts/Layout.astro";
+import Navbar from "../../components/Navbar.astro";
+import Footer from "../../components/Footer.astro";
+import WhatsAppButton from "../../components/WhatsAppButton.astro";
+import "../../styles/admin.css";
+import { getPublishedArticleBySlug } from "../../server/db";
+import { sanitizeArticleHtml } from "../../server/sanitize";
+import { formatLongDate } from "../../server/slug";
+
+export const prerender = false;
+
+const slug = Astro.params.slug ?? "";
+const article = await getPublishedArticleBySlug(env.DB, slug);
+
+if (!article) {
+  Astro.response.status = 404;
+}
+
+const safeHtml = article ? sanitizeArticleHtml(article.contentHtml) : "";
+const formattedDate = article ? formatLongDate(article.publishedAt ?? article.createdAt) : "";
+---
+
+<Layout
+  title={article ? `${article.title} — Amerandú` : "Artículo no encontrado — Amerandú"}
+  description={article?.excerpt ?? "Artículos de Amerandú."}
+>
+  <Navbar solid />
+
+  <main class="bg-crema min-h-screen pt-28 pb-24">
+    {!article ? (
+      <div class="max-w-xl mx-auto px-5 py-20 text-center space-y-5">
+        <p class="text-sm font-bold uppercase tracking-widest text-rojo">Error 404</p>
+        <h1 class="text-3xl font-bold text-verde-dark">Artículo no encontrado</h1>
+        <p class="text-texto/75">
+          El artículo que buscas no existe o todavía no ha sido publicado.
+        </p>
+        <a
+          href="/articulos"
+          class="inline-flex items-center gap-2 rounded-full bg-verde-dark text-white text-sm font-semibold px-6 py-3 hover:bg-rojo transition-colors"
+        >
+          <ArrowLeft size={16} />
+          Volver a Artículos
+        </a>
+      </div>
+    ) : (
+      <article class="max-w-3xl mx-auto px-5 sm:px-8">
+        <div class="mb-6">
+          <a
+            href="/articulos"
+            class="inline-flex items-center gap-1.5 text-sm font-semibold text-verde-dark hover:text-rojo transition-colors"
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+            Volver a Artículos
+          </a>
+        </div>
+
+        {article.categories.length > 0 && (
+          <div class="flex flex-wrap gap-2 mb-4">
+            {article.categories.map((cat) => (
+              <a
+                href={`/articulos?categoria=${encodeURIComponent(cat.slug)}`}
+                class="inline-block rounded-md bg-verde-dark hover:bg-rojo text-white text-xs font-bold uppercase tracking-wider px-3 py-1 transition-colors"
+              >
+                {cat.name}
+              </a>
+            ))}
+          </div>
+        )}
+
+        <h1 class="text-3xl sm:text-4xl lg:text-[2.6rem] font-bold text-verde-dark leading-tight mb-5">
+          {article.title}
+        </h1>
+
+        <p class="text-lg text-texto/80 leading-relaxed mb-6">
+          {article.excerpt}
+        </p>
+
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pb-6 mb-8 border-b border-verde-dark/15 text-sm font-medium text-texto/70">
+          <span class="inline-flex items-center gap-2">
+            <User size={16} class="text-verde-medio" aria-hidden="true" />
+            <span>Por <strong class="text-texto">{article.authorName}</strong></span>
+          </span>
+          {formattedDate && (
+            <time
+              datetime={article.publishedAt ?? article.createdAt}
+              class="inline-flex items-center gap-2"
+            >
+              <Calendar size={16} class="text-verde-medio" aria-hidden="true" />
+              <span>{formattedDate}</span>
+            </time>
+          )}
+        </div>
+
+        {article.coverImageKey && (
+          <figure class="mb-10">
+            <img
+              src={`/media/${article.coverImageKey}`}
+              alt={article.coverImageAlt || article.title}
+              class="w-full rounded-[22px] border border-verde-dark/10 shadow-sm object-cover max-h-[520px]"
+            />
+            {article.coverImageAlt && (
+              <figcaption class="mt-2.5 text-center text-xs text-texto/60">
+                {article.coverImageAlt}
+              </figcaption>
+            )}
+          </figure>
+        )}
+
+        <div class="article-prose text-base sm:text-[17px] text-texto/90" set:html={safeHtml} />
+
+        <div class="mt-14 pt-8 border-t border-verde-dark/15">
+          <a
+            href="/articulos"
+            class="inline-flex items-center gap-2 rounded-full border border-verde-dark/25 bg-white px-5 py-2.5 text-sm font-semibold text-verde-dark hover:bg-verde-dark hover:text-white transition-colors"
+          >
+            <ArrowLeft size={15} />
+            Todos los artículos
+          </a>
+        </div>
+      </article>
+    )}
+  </main>
+
+  <Footer />
+  <WhatsAppButton />
+</Layout>

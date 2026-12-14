@@ -1,0 +1,14 @@
+---
+import { env } from "cloudflare:workers";
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import DatesManager from "../../components/admin/DatesManager";
+import { listAdminImportantDates } from "../../server/db";
+
+export const prerender = false;
+
+const dates = await listAdminImportantDates(env.DB);
+---
+
+<AdminLayout title="Fechas importantes" activeNav="dates">
+  <DatesManager client:load initialDates={dates} />
+</AdminLayout>

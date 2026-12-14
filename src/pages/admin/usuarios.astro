@@ -1,0 +1,15 @@
+---
+import { env } from "cloudflare:workers";
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import UsersManager from "../../components/admin/UsersManager";
+import { listUsers } from "../../server/db";
+
+export const prerender = false;
+
+const currentUser = Astro.locals.user!;
+const users = currentUser.role === "admin" ? await listUsers(env.DB) : [];
+---
+
+<AdminLayout title="Usuarios y cuenta" activeNav="users">
+  <UsersManager client:load currentUser={currentUser} initialUsers={users} />
+</AdminLayout>

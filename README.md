@@ -24,7 +24,8 @@ npm run dev
 | `npm run preview` | Previsualiza el build final en el runtime local de Workers |
 | `npm run deploy` | Compila y despliega el Worker con `cf deploy` |
 | `npm run generate-types` | Genera `.cloudflare/types/index.d.ts` desde `cloudflare.config.ts` |
-| `npm test` | Pruebas de la API con respuestas simuladas, sin enviar correos |
+| `npm run seed:admin` | Genera SQL (o aplica con `--local`) para crear el usuario admin inicial |
+| `npm test` | Pruebas unitarias de la API de contacto, auth, sanitización y media |
 
 ## Formulario y variables
 
@@ -42,14 +43,23 @@ El formulario de voluntariado admite un CV opcional PDF, DOC o DOCX de hasta
 
 ## Organización
 
-- `cloudflare.config.ts`: definición del Worker (`webibmamerandu`), secretos y bindings.
-- `src/pages/` y `src/components/`: páginas y componentes de la interfaz.
+- `cloudflare.config.ts`: definición del Worker (`webibmamerandu`), bindings (`DB`, `MEDIA`, `SESSION`) y secretos.
+- `migrations/0001_initial.sql`: esquema inicial de D1 (`users`, `categories`, `articles`, `article_categories`, `important_dates`).
+- `src/middleware.ts`: protección de `/admin/*` y `/api/admin/*` (sesiones KV + anti-CSRF).
+- `src/pages/articulos/`, `src/pages/eventos.astro`: páginas públicas de artículos y cronograma.
+- `src/pages/admin/` y `src/components/admin/`: panel administrativo con editor visual TipTap.
+- `src/pages/api/admin/` y `src/pages/media/[...key].ts`: APIs del panel y servicio de imágenes R2.
 - `src/pages/api/contact.ts`: endpoint SSR (`POST /api/contact`) en el Worker.
-- `src/server/contact.ts` y `src/server/contact-email.ts`: validación, plantilla HTML y llamada al gateway.
-- `src/data/navigation.ts`: enlaces compartidos entre los menús; los hashes de
-  participación también seleccionan la pestaña del formulario.
-- `src/scripts/motion.ts` y `src/styles/motion.css`: entradas, paralaje y
-  microinteracciones. Sus selectores deben mantenerse alineados con los componentes.
+- `src/server/`: autenticación, sanitización HTML, validación de imágenes, D1 y correo.
+
+## Panel administrativo (`/admin`)
+
+1. Crea tu usuario administrador inicial en local (tras arrancar `npm run dev` una vez):
+   ```sh
+   npm run seed:admin -- --local --email admin@amerandu.com --name "Administrador" --password "TuClaveSegura123"
+   ```
+2. En producción, ejecuta `npm run seed:admin -- --email ... --name ... --password ...` (sin `--local`) y pega el `INSERT` resultante en **Cloudflare Dashboard → D1 → amerandu-db → Console**.
+3. Inicia sesión en `/admin/login`.
 
 ## Despliegue
 

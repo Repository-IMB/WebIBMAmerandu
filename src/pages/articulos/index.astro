@@ -1,0 +1,233 @@
+---
+import { env } from "cloudflare:workers";
+import { BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
+import Layout from "../../layouts/Layout.astro";
+import Navbar from "../../components/Navbar.astro";
+import Footer from "../../components/Footer.astro";
+import WhatsAppButton from "../../components/WhatsAppButton.astro";
+import ArticleCard from "../../components/ArticleCard.astro";
+import WaveDivider from "../../components/WaveDivider.astro";
+import SectionLeaves from "../../components/SectionLeaves.astro";
+import "../../styles/landing-sections.css";
+import { listCategories, listPublishedArticles } from "../../server/db";
+
+export const prerender = false;
+
+const categorySlug = Astro.url.searchParams.get("categoria")?.trim() || undefined;
+const rawPage = Number(Astro.url.searchParams.get("page") || "1");
+const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+
+const [categories, listing] = await Promise.all([
+  listCategories(env.DB, true),
+  listPublishedArticles(env.DB, { categorySlug, page, pageSize: 9 }),
+]);
+
+const activeCategory = categories.find((c) => c.slug === categorySlug);
+
+function buildPageUrl(nextPage: number): string {
+  const params = new URLSearchParams();
+  if (categorySlug) params.set("categoria", categorySlug);
+  if (nextPage > 1) params.set("page", String(nextPage));
+  const qs = params.toString();
+  return qs ? `/articulos?${qs}` : "/articulos";
+}
+---
+
+<Layout
+  title={activeCategory ? `${activeCategory.name} — Artículos | Amerandú` : "Artículos — Amerandú"}
+  description="Textos elaborados por los voluntarios y colaboradores de Amerandú para dialogar, reflexionar y compartir miradas sobre nuestra región."
+>
+  <Navbar solid />
+
+  <main class="bg-crema min-h-screen">
+    <!-- Hero editorial de ancho completo -->
+    <section class="landing-section articles-hero" aria-labelledby="articles-page-title">
+      <SectionLeaves class="section-leaves hero-leaves-left" />
+      <SectionLeaves class="section-leaves hero-leaves-right" />
+
+      <div class="section-inner hero-inner">
+        <h1 id="articles-page-title" class="hero-title">Artículos</h1>
+        <span class="hero-accent" aria-hidden="true"></span>
+        <p class="hero-description">
+          Textos elaborados por los voluntarios y colaboradores de Amerandú para dialogar, reflexionar y compartir miradas sobre nuestra región.
+        </p>
+      </div>
+
+      <div class="section-wave" aria-hidden="true">
+        <WaveDivider fillColor="#FFFDF7" variant="wave1" />
+      </div>
+    </section>
+
+    <!-- Filtros por categorías + listado -->
+    <section class="max-w-[1200px] mx-auto px-5 sm:px-8 pt-10 pb-24">
+      {categories.length > 0 && (
+        <div class="mb-10 pb-6 border-b border-verde-dark/12 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <nav aria-label="Filtrar artículos por categoría" class="flex flex-wrap items-center gap-2">
+            <a
+              href="/articulos"
+              class:list={[
+                "rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider transition-all duration-200",
+                !categorySlug
+                  ? "bg-verde-dark text-white shadow-xs"
+                  : "bg-white border border-verde-dark/18 text-verde-dark hover:border-verde-dark hover:bg-verde-dark/5",
+              ]}
+            >
+              Todas
+            </a>
+            {categories.map((cat) => {
+              const active = categorySlug === cat.slug;
+              return (
+                <a
+                  href={`/articulos?categoria=${encodeURIComponent(cat.slug)}`}
+                  class:list={[
+                    "rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider transition-all duration-200",
+                    active
+                      ? "bg-rojo text-white shadow-xs"
+                      : "bg-white border border-verde-dark/18 text-verde-dark hover:border-verde-dark hover:bg-verde-dark/5",
+                  ]}
+                >
+                  {cat.name}
+                  {cat.articleCount ? ` (${cat.articleCount})` : ""}
+                </a>
+              );
+            })}
+          </nav>
+
+          {listing.total > 0 && (
+            <p class="text-xs font-semibold uppercase tracking-wider text-texto/55 shrink-0">
+              {listing.total} {listing.total === 1 ? "artículo" : "artículos"}
+            </p>
+          )}
+        </div>
+      )}
+
+      {listing.articles.length === 0 ? (
+        <div class="rounded-[26px] bg-white border border-verde-dark/12 p-12 sm:p-16 text-center max-w-2xl mx-auto shadow-xs">
+          <div class="w-16 h-16 rounded-2xl bg-[#FFF5DD] text-verde-dark flex items-center justify-center mx-auto mb-5">
+            <BookOpen size={30} strokeWidth={1.8} aria-hidden="true" />
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold text-verde-dark mb-2.5">
+            {categorySlug
+              ? "Aún no hay artículos en esta categoría"
+              : "Muy pronto publicaremos nuestros primeros artículos"}
+          </h2>
+          <p class="text-sm sm:text-base text-texto/70 leading-relaxed mb-7 max-w-md mx-auto">
+            {categorySlug
+              ? "Explora otras categorías temáticas o vuelve al listado general."
+              : "Nuestros voluntarios y colaboradores están preparando las próximas lecturas, reseñas y ensayos."}
+          </p>
+          {categorySlug ? (
+            <a
+              href="/articulos"
+              class="inline-flex items-center gap-2 rounded-full bg-verde-dark text-white text-sm font-semibold px-6 py-3 hover:bg-rojo transition-colors"
+            >
+              Ver todos los artículos
+            </a>
+          ) : (
+            <a
+              href="/"
+              class="inline-flex items-center gap-2 rounded-full bg-verde-dark text-white text-sm font-semibold px-6 py-3 hover:bg-rojo transition-colors"
+            >
+              Volver al inicio
+            </a>
+          )}
+        </div>
+      ) : (
+        <>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            {listing.articles.map((article) => (
+              <ArticleCard article={article} />
+            ))}
+          </div>
+
+          {listing.totalPages > 1 && (
+            <nav
+              aria-label="Paginación de artículos"
+              class="mt-14 flex items-center justify-center gap-3"
+            >
+              {listing.page > 1 && (
+                <a
+                  href={buildPageUrl(listing.page - 1)}
+                  class="inline-flex items-center gap-1.5 rounded-full border border-verde-dark/25 bg-white px-5 py-2.5 text-sm font-semibold text-verde-dark hover:bg-verde-dark hover:text-white transition-colors"
+                >
+                  <ChevronLeft size={16} />
+                  Anterior
+                </a>
+              )}
+              <span class="text-sm font-semibold text-texto/65 px-3">
+                Página {listing.page} de {listing.totalPages}
+              </span>
+              {listing.page < listing.totalPages && (
+                <a
+                  href={buildPageUrl(listing.page + 1)}
+                  class="inline-flex items-center gap-1.5 rounded-full border border-verde-dark/25 bg-white px-5 py-2.5 text-sm font-semibold text-verde-dark hover:bg-verde-dark hover:text-white transition-colors"
+                >
+                  Siguiente
+                  <ChevronRight size={16} />
+                </a>
+              )}
+            </nav>
+          )}
+        </>
+      )}
+    </section>
+  </main>
+
+  <Footer />
+  <WhatsAppButton />
+</Layout>
+
+<style>
+  .articles-hero {
+    background: linear-gradient(135deg, #00472E 0%, #055B3D 60%, #096C49 100%);
+    color: white;
+    padding-block: 148px 112px;
+  }
+  .hero-inner {
+    max-width: 780px;
+    text-align: center;
+  }
+  .hero-title {
+    font-size: clamp(2.35rem, 5vw, 3.85rem);
+    font-weight: 750;
+    line-height: 1.05;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    color: white;
+  }
+  .hero-accent {
+    display: block;
+    width: 68px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-amarillo);
+    margin: 22px auto 24px;
+  }
+  .hero-description {
+    font-size: clamp(1rem, 1.5vw, 1.18rem);
+    line-height: 1.55;
+    color: rgb(255 255 255 / 0.88);
+    max-width: 620px;
+    margin-inline: auto;
+  }
+  .hero-leaves-left {
+    left: -12px;
+    top: 24px;
+    color: rgb(251 219 149 / 0.24);
+  }
+  .hero-leaves-right {
+    right: -12px;
+    bottom: 18px;
+    transform: scaleX(-1);
+    color: rgb(251 219 149 / 0.2);
+  }
+  @media (max-width: 639px) {
+    .articles-hero {
+      padding-block: 112px 82px;
+    }
+    .hero-accent {
+      width: 52px;
+      margin: 16px auto 18px;
+    }
+  }
+</style>

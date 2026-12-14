@@ -1,4 +1,5 @@
 ---
+import { env } from "cloudflare:workers";
 import Layout from "../layouts/Layout.astro";
 import Navbar from "../components/Navbar.astro";
 import Hero from "../components/Hero.astro";
@@ -7,14 +8,35 @@ import Values from "../components/Values.astro";
 import Allies from "../components/Allies.astro";
 import JoinUs from "../components/JoinUs.astro";
 import BeyondBooks from "../components/BeyondBooks.astro";
+import LatestArticles from "../components/LatestArticles.astro";
 import FAQSection from "../components/FAQSection.astro";
 import ContactSection from "../components/ContactSection.astro";
 import Footer from "../components/Footer.astro";
 import WhatsAppButton from "../components/WhatsAppButton.astro";
 import heroBg from "../assets/images/hero.webp";
-import munayLogo from "../assets/images/munay-ruray-logo.webp"
+import munayLogo from "../assets/images/munay-ruray-logo.webp";
 import participantImage from "../assets/images/quiero-participar.webp";
 import volunteerImage from "../assets/images/quiero-ser-voluntario.webp";
+import { listPublicImportantDates, listRecentPublishedArticles } from "../server/db";
+import { parseDateParts } from "../server/slug";
+
+export const prerender = false;
+
+const [upcomingDates, latestArticles] = await Promise.all([
+  listPublicImportantDates(env.DB, { limit: 4, onlyUpcoming: true }),
+  listRecentPublishedArticles(env.DB, 3),
+]);
+
+const events = upcomingDates.map((d) => {
+  const { day, month } = parseDateParts(d.eventDate);
+  return {
+    day,
+    month,
+    title: d.title,
+    description: d.description,
+    linkUrl: d.linkUrl,
+  };
+});
 ---
 
 <Layout>
@@ -23,9 +45,10 @@ import volunteerImage from "../assets/images/quiero-ser-voluntario.webp";
     <Hero backgroundImage={heroBg.src} />
     <About />
     <Values />
-    <Allies munayLogo={munayLogo.src}/>
+    <Allies munayLogo={munayLogo.src} />
     <JoinUs participantImage={participantImage.src} volunteerImage={volunteerImage.src} />
-    <BeyondBooks />
+    <BeyondBooks events={events} scheduleHref="/eventos" />
+    <LatestArticles articles={latestArticles} />
     <FAQSection />
     <ContactSection />
   </main>
