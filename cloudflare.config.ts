@@ -2,9 +2,10 @@ import { bindings, defineConfig } from "cf/config";
 
 export default defineConfig((ctx) => ({
   worker: {
-    name: "amerandu-web",
-    compatibilityDate: "2026-12-01",
+    name: "webibmamerandu",
+    compatibilityDate: "2026-12-14",
     env: {
+      SESSION: bindings.kv({ id: "ab92b804cd1c43bcbdf38509b9ec12fd" }),
       MAIL_GATEWAY_URL: bindings.secret(),
       MAIL_GATEWAY_TOKEN: bindings.secret(),
       MAIL_GATEWAY_FROM: bindings.secret(),

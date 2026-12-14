@@ -42,7 +42,7 @@ El formulario de voluntariado admite un CV opcional PDF, DOC o DOCX de hasta
 
 ## Organización
 
-- `cloudflare.config.ts`: definición del Worker (`amerandu-web`), secretos y bindings.
+- `cloudflare.config.ts`: definición del Worker (`webibmamerandu`), secretos y bindings.
 - `src/pages/` y `src/components/`: páginas y componentes de la interfaz.
 - `src/pages/api/contact.ts`: endpoint SSR (`POST /api/contact`) en el Worker.
 - `src/server/contact.ts` y `src/server/contact-email.ts`: validación, plantilla HTML y llamada al gateway.
@@ -56,7 +56,7 @@ El formulario de voluntariado admite un CV opcional PDF, DOC o DOCX de hasta
 El Worker se despliega en **Cloudflare Workers** mediante `cloudflare.config.ts`:
 
 - **Build command:** `npm run build`
-- **Deploy command:** `npx cf deploy --prebuilt` (o `npx cf deploy` directamente)
+- **Deploy command:** `npx cf deploy --prebuilt --force` (o `npx cf deploy` en local)
 - **Node.js:** `>=22.23.4` (definido en `.node-version`)
 
 Configura los secretos (`MAIL_GATEWAY_URL`, `MAIL_GATEWAY_TOKEN`,
