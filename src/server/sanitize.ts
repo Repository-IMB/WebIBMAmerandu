@@ -29,6 +29,8 @@ const ALLOWED_TAGS = new Set([
 ]);
 
 const VOID_TAGS = new Set(["br", "hr", "img"]);
+const ALIGNABLE_TAGS = new Set(["p", "h2", "h3", "h4"]);
+const ALLOWED_ALIGNMENTS = new Set(["left", "center", "right", "justify"]);
 const DROP_WITH_CONTENT = /<(script|style|iframe|object|embed|svg|math|form|textarea|select|button|template|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi;
 const DROP_SELF_CLOSING_DANGEROUS = /<(script|style|iframe|object|embed|svg|math|form|input|button|link|meta|base)\b[^>]*\/?>/gi;
 const HTML_COMMENTS = /<!--[\s\S]*?-->/g;
@@ -102,6 +104,16 @@ function sanitizeImgSrc(raw: string | undefined): string | null {
   return isSafeHttpUrl(cleaned) && cleaned.startsWith("https://") ? cleaned : null;
 }
 
+function extractSafeTextAlign(rawAttrs: string): string | null {
+  const attrs = extractAttributes(rawAttrs);
+  const style = attrs.style;
+  if (!style) return null;
+  const match = /(?:^|;)\s*text-align\s*:\s*([a-z]+)\s*(?:;|$)/i.exec(style);
+  if (!match) return null;
+  const value = match[1].toLowerCase();
+  return ALLOWED_ALIGNMENTS.has(value) ? value : null;
+}
+
 export function sanitizeArticleHtml(html: string): string {
   if (typeof html !== "string") return "";
 
@@ -142,6 +154,13 @@ export function sanitizeArticleHtml(html: string): string {
 
     if (VOID_TAGS.has(tag)) {
       return `<${tag} />`;
+    }
+
+    if (ALIGNABLE_TAGS.has(tag)) {
+      const align = extractSafeTextAlign(rawAttrs);
+      if (align) {
+        return `<${tag} style="text-align: ${align}">`;
+      }
     }
 
     return `<${tag}>`;

@@ -3,12 +3,17 @@ import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import Placeholder from "@tiptap/extension-placeholder";
+import TextAlign from "@tiptap/extension-text-align";
 import {
   Bold,
   Italic,
   Underline as UnderlineIcon,
   Heading2,
   Heading3,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  AlignJustify,
   List,
   ListOrdered,
   Quote,
@@ -41,6 +46,9 @@ export default function RichTextEditor({ initialHtml, onChange }: Props) {
       }),
       Image.configure({
         allowBase64: false,
+      }),
+      TextAlign.configure({
+        types: ["heading", "paragraph"],
       }),
       Placeholder.configure({
         placeholder: "Escribe o pega aquí el contenido completo del artículo...",
@@ -142,6 +150,41 @@ export default function RichTextEditor({ initialHtml, onChange }: Props) {
           className={`${btnBase} ${editor?.isActive("underline") ? btnActive : ""}`}
         >
           <UnderlineIcon size={17} />
+        </button>
+
+        <span className="w-px h-5 bg-gray-300 mx-1" aria-hidden="true" />
+
+        <button
+          type="button"
+          title="Alinear a la izquierda"
+          onClick={() => editor?.chain().focus().setTextAlign("left").run()}
+          className={`${btnBase} ${editor?.isActive({ textAlign: "left" }) ? btnActive : ""}`}
+        >
+          <AlignLeft size={17} />
+        </button>
+        <button
+          type="button"
+          title="Centrar"
+          onClick={() => editor?.chain().focus().setTextAlign("center").run()}
+          className={`${btnBase} ${editor?.isActive({ textAlign: "center" }) ? btnActive : ""}`}
+        >
+          <AlignCenter size={17} />
+        </button>
+        <button
+          type="button"
+          title="Alinear a la derecha"
+          onClick={() => editor?.chain().focus().setTextAlign("right").run()}
+          className={`${btnBase} ${editor?.isActive({ textAlign: "right" }) ? btnActive : ""}`}
+        >
+          <AlignRight size={17} />
+        </button>
+        <button
+          type="button"
+          title="Justificar texto"
+          onClick={() => editor?.chain().focus().setTextAlign("justify").run()}
+          className={`${btnBase} ${editor?.isActive({ textAlign: "justify" }) ? btnActive : ""}`}
+        >
+          <AlignJustify size={17} />
         </button>
 
         <span className="w-px h-5 bg-gray-300 mx-1" aria-hidden="true" />

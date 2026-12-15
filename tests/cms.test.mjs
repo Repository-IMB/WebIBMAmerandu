@@ -42,12 +42,20 @@ test("sanitizes editorial HTML strictly against XSS while keeping safe markup", 
     <a href="https://amerandu.com/articulos" onclick="steal()">bueno</a>
     <img src="/media/uploads/2026/12/test.webp" alt="Portada" onerror="alert(1)" />
     <img src="javascript:alert(1)" alt="malo" />
+    <p style="text-align: justify; background: url(javascript:alert(1))">Texto justificado</p>
+    <h2 style="text-align: center">Subtítulo centrado</h2>
+    <p style="color: red; position: fixed">Sin alineación válida</p>
     <blockquote><p>Una cita valiosa</p></blockquote>
   `;
   const clean = sanitizeArticleHtml(dirty);
 
   assert.ok(clean.includes("<h2>Título interno</h2>"));
   assert.ok(clean.includes("<p>Hola <strong>mundo</strong></p>"));
+  assert.ok(clean.includes('<p style="text-align: justify">Texto justificado</p>'));
+  assert.ok(clean.includes('<h2 style="text-align: center">Subtítulo centrado</h2>'));
+  assert.ok(clean.includes("<p>Sin alineación válida</p>"));
+  assert.ok(!clean.includes("position: fixed"));
+  assert.ok(!clean.includes("background:"));
   assert.ok(clean.includes('<a href="https://amerandu.com/articulos" target="_blank" rel="noopener noreferrer">bueno</a>'));
   assert.ok(clean.includes('<img src="/media/uploads/2026/12/test.webp" alt="Portada" loading="lazy" decoding="async" />'));
   assert.ok(clean.includes("<blockquote><p>Una cita valiosa</p></blockquote>"));
